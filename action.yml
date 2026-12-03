@@ -1,0 +1,40 @@
+name: Contribution World
+description: Render your GitHub contribution activity as a mountain range or an isometric city SVG.
+author: Contribution World
+branding:
+  icon: bar-chart-2
+  color: blue
+
+inputs:
+  username:
+    description: GitHub login whose contributions are rendered.
+    required: true
+  options:
+    description: Settings as a query string, exactly as produced by the Contribution World generator (e.g. "style=city&theme=night").
+    required: false
+    default: ''
+  output:
+    description: Path of the SVG file to write.
+    required: false
+    default: contribution-world.svg
+  token:
+    description: Token used for the GitHub GraphQL API. The workflow's default token is enough for public contributions.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+
+    # Inputs are passed through environment variables, never interpolated into the script.
+    - name: Render SVG
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        CW_USER: ${{ inputs.username }}
+        CW_OPTIONS: ${{ inputs.options }}
+        CW_OUTPUT: ${{ inputs.output }}
+      run: node "$GITHUB_ACTION_PATH/scripts/generate.ts" --user "$CW_USER" --options "$CW_OPTIONS" --out "$CW_OUTPUT"
