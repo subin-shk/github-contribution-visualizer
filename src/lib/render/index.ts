@@ -4,12 +4,13 @@ import type { WorldConfig } from '../config/schema.ts';
 import { resolveClock, type ClockState } from '../theme/mode.ts';
 import { resolveTokens } from '../theme/tokens.ts';
 import { renderCity } from './city.ts';
-import { cardAnimationStyle } from './card.ts';
+import { cardAnimationStyle, cardLayout } from './card.ts';
 import { renderModernCity } from './city-modern.ts';
 import { background, createContext, describe, titleBlock } from './frame.ts';
 import { renderGraph } from './graph.ts';
 import { renderMountains } from './mountains.ts';
 import { renderModernMountains } from './mountains-modern.ts';
+import { seasonLayer } from './season.ts';
 import { attrs, el, esc, FONT_STACK, text } from './svg.ts';
 import type { RenderResult } from './types.ts';
 
@@ -58,6 +59,8 @@ export function renderWorld(options: RenderOptions): RenderResult & { clock: Clo
     config.style !== 'graph' && !modern ? cardAnimationStyle(ctx) : '',
     ownChrome ? '' : background(ctx),
     scene.svg,
+    // Seasonal weather sits over the scene but never over the header, stats or legend.
+    config.style === 'graph' ? '' : seasonLayer(ctx, modern ? cardLayout(ctx).body : ctx.plot),
     ownChrome ? '' : titleBlock(ctx, subtitle),
   ].join('');
 

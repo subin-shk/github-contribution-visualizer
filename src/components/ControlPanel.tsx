@@ -227,11 +227,37 @@ export function ControlPanel({ config, dispatch, previewHour, zoneClock }: Props
             checked={config.animate}
             onChange={(animate) => set({ animate })}
           />
+          <Select
+            label="Season"
+            value={config.season}
+            options={SEASON_OPTIONS}
+            onChange={(season) => set({ season })}
+          />
+          {config.season === 'auto' ? (
+            <Segmented
+              label="Hemisphere"
+              value={config.hemisphere}
+              onChange={(hemisphere) => set({ hemisphere })}
+              options={[
+                { value: 'north', label: 'North' },
+                { value: 'south', label: 'South' },
+              ]}
+            />
+          ) : null}
         </Section>
       ) : null}
     </div>
   );
 }
+
+const SEASON_OPTIONS: ReadonlyArray<{ value: WorldConfig['season']; label: string }> = [
+  { value: 'off', label: 'Off' },
+  { value: 'auto', label: 'Auto (follows the month)' },
+  { value: 'winter', label: 'Winter: falling snow' },
+  { value: 'spring', label: 'Spring: drifting petals' },
+  { value: 'summer', label: 'Summer: fireflies' },
+  { value: 'autumn', label: 'Autumn: falling leaves' },
+];
 
 function LookField({ value, onChange }: { value: WorldConfig['look']; onChange: (look: WorldConfig['look']) => void }) {
   return (

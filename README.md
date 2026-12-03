@@ -1,5 +1,9 @@
 # github-contribution-visualizer
 
+<p align="center">
+  <a href="https://subin-shk.github.io/github-contribution-visualizer/"><img src="examples/first-snow.svg" alt="An animated mountain range of a year of GitHub contributions with snow falling (demo data)" width="100%" /></a>
+</p>
+
 <p align="center"><b>Your GitHub contributions as animated mountains, an isometric city or a clean line graph, right in your profile README.</b></p>
 
 <p align="center">
@@ -14,8 +18,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/subin-shk/github-contribution-visualizer" alt="MIT license" /></a>
 </p>
 
-![Summit Card example (demo data)](examples/summit-card.svg)
-
 ### Set it up in 3 steps
 
 1. **Design it.** Open the [live site](https://subin-shk.github.io/github-contribution-visualizer/), type your username and pick a style. Your real graph previews instantly; no sign-in.
@@ -24,10 +26,10 @@
 
 ![Grid City example (demo data)](examples/grid-city.svg)
 
-| Classic Graph | Scenic looks |
+| Seasons | Scenic looks |
 | --- | --- |
-| ![Classic Graph example (demo data)](examples/classic-graph.svg) | ![Aurora Peaks example (demo data)](examples/aurora-peaks.svg) |
-| ![Paper City example (demo data)](examples/paper-city.svg) | ![Neon District example (demo data)](examples/neon-district.svg) |
+| ![Maple Avenue: the city with autumn leaves (demo data)](examples/maple-avenue.svg) | ![Aurora Peaks example (demo data)](examples/aurora-peaks.svg) |
+| ![Classic Graph example (demo data)](examples/classic-graph.svg) | ![Neon District example (demo data)](examples/neon-district.svg) |
 
 ### Styles and looks
 
@@ -40,6 +42,8 @@ Mountains and City come in two looks (URL key `look`):
 - **Scenic** (`look=scenic`): the illustrated versions: layered ranges with forests and glow, or a city of houses, towers, parks, street lamps and a skyline.
 
 **Animation** (`anim`, on by default, both looks): twinkling stars, a breathing moon glow and a few flickering windows; the modern look adds a waving flag and a pulsing pin, the scenic look drifting clouds. It is plain CSS inside the SVG, so it plays in GitHub READMEs, and it stops for viewers whose system asks for reduced motion. `anim=0` gives a still image.
+
+**Seasons** (`season`, off by default, mountains and city): weather drifts across the scene. `winter` brings falling snow, `spring` drifting petals, `summer` fireflies (sunlit motes by day) and `autumn` falling leaves. `season=auto` follows the month of your latest contribution, so it starts snowing on your profile in December; add `hemi=south` if your winter is in June. It animates with the rest of the image and stays still with `anim=0` or for reduced-motion viewers.
 
 **Graph** has one design: a line/area chart of daily counts with a true linear y-axis. Defaults to the last 30 days with day-of-month labels; the curve is monotone, so it never dips below zero between points. URL keys: `curve` (0–100 smoothing), `points`, `area`.
 

@@ -11,6 +11,9 @@ export type SkylineStyle = 'none' | 'silhouette' | 'layered';
 /** modern = card with stats, legend and annotations (mountains + city); scenic = illustrated landscape. */
 export type Look = 'modern' | 'scenic';
 export type LightDirection = 'left' | 'right';
+/** Seasonal weather: auto follows the month of the latest day in the data. */
+export type SeasonSetting = 'off' | 'auto' | 'winter' | 'spring' | 'summer' | 'autumn';
+export type Hemisphere = 'north' | 'south';
 
 export interface MountainOptions {
   layers: number; // 1–5
@@ -44,6 +47,10 @@ export interface WorldConfig {
   look: Look;
   /** Subtle looping motion (stars, windows, markers). Turned off for viewers who prefer reduced motion. */
   animate: boolean;
+  /** Falling snow, spring petals, summer fireflies or autumn leaves over the scene (mountains + city). */
+  season: SeasonSetting;
+  /** Which months count as winter when `season` is auto. */
+  hemisphere: Hemisphere;
   range: RangeId;
   theme: ThemeSetting;
   timeZone: string;
@@ -72,6 +79,8 @@ export const DEFAULT_CONFIG: WorldConfig = Object.freeze({
   style: 'mountains',
   look: 'modern',
   animate: true,
+  season: 'off',
+  hemisphere: 'north',
   range: '1y',
   theme: 'night',
   timeZone: 'UTC',
@@ -251,6 +260,8 @@ const CODECS: Codec[] = [
     },
   },
   boolCodec('anim', (c) => c.animate, (c, v) => (c.animate = v)),
+  enumCodec('season', ['off', 'auto', 'winter', 'spring', 'summer', 'autumn'], (c) => c.season, (c, v) => (c.season = v)),
+  enumCodec('hemi', ['north', 'south'], (c) => c.hemisphere, (c, v) => (c.hemisphere = v)),
   intCodec('density', LIMITS.density, (c) => c.city.density, (c, v) => (c.city.density = v)),
   enumCodec('shape', ['mixed', 'blocks', 'towers', 'setbacks'], (c) => c.city.shape, (c, v) => (c.city.shape = v)),
   intCodec('bheight', LIMITS.heightScale, (c) => c.city.heightScale, (c, v) => (c.city.heightScale = v)),
@@ -271,7 +282,7 @@ const CITY_KEYS = new Set(['density', 'shape', 'bheight', 'windows', 'skyline', 
 const GRAPH_KEYS = new Set(['curve', 'points', 'area']);
 const STYLE_KEYS: Record<VisualizationStyle, Set<string>> = { mountains: MOUNTAIN_KEYS, city: CITY_KEYS, graph: GRAPH_KEYS };
 /** Shared settings the graph ignores (it has no scenery, lighting or nonlinear scale). */
-const GRAPH_IGNORES = new Set(['look', 'anim', 'scale', 'celestial', 'clouds', 'light', 'lightdir']);
+const GRAPH_IGNORES = new Set(['look', 'anim', 'season', 'hemi', 'scale', 'celestial', 'clouds', 'light', 'lightdir']);
 const AUTO_KEYS = new Set(['tz', 'day', 'night']);
 
 export const CONFIG_KEYS: readonly string[] = CODECS.map((c) => c.key);
@@ -289,6 +300,7 @@ export function configToParams(config: WorldConfig, options: { complete?: boolea
       if (ownedByOtherStyle) continue;
       if (config.style === 'graph' && GRAPH_IGNORES.has(codec.key)) continue;
       if (config.theme !== 'auto' && AUTO_KEYS.has(codec.key)) continue;
+      if (config.season !== 'auto' && codec.key === 'hemi') continue;
     }
     const value = codec.get(config);
     // `style` is always written so a URL is unambiguous even if defaults change.

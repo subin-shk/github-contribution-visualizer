@@ -14,6 +14,12 @@ export const GALLERY: Preset[] = [
     params: 'style=graph&theme=night&range=30d&grid=1',
   },
   {
+    id: 'first-snow',
+    name: 'First Snow',
+    blurb: 'The summit card with snow falling over your year.',
+    params: 'style=mountains&look=modern&theme=night&palette=aurora&season=winter',
+  },
+  {
     id: 'summit-card',
     name: 'Summit Card',
     blurb: 'Daily ridge over a 4-week trend, snow on your best days, stats on top.',
@@ -48,6 +54,12 @@ export const GALLERY: Preset[] = [
     name: 'Paper City',
     blurb: 'The modern city on light paper, last 30 days in a row.',
     params: 'style=city&look=modern&theme=day&palette=glacier&range=30d',
+  },
+  {
+    id: 'maple-avenue',
+    name: 'Maple Avenue',
+    blurb: 'Your last 30 days as a sunny street with autumn leaves drifting by.',
+    params: 'style=city&look=modern&theme=day&palette=ember&range=30d&season=autumn',
   },
   {
     id: 'harbor-noon',

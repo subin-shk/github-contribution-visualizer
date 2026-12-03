@@ -2,6 +2,12 @@
 
 All notable changes to this project. The GitHub Action follows [semantic versioning](https://semver.org): `@v1` always points to the latest compatible `1.x` release.
 
+## [1.1.0] - 2026-12-03
+
+- **Seasons:** `season=winter|spring|summer|autumn` adds falling snow, drifting petals, fireflies or falling leaves to mountains and city. `season=auto` follows the month of your latest contribution (`hemi=south` for the southern hemisphere).
+- New gallery presets: First Snow and Maple Avenue.
+- README opens with the animated mountains.
+
 ## [1.0.0] - 2026-12-03
 
 First release.
