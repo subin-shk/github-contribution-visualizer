@@ -2,6 +2,10 @@
 
 All notable changes to this project. The GitHub Action follows [semantic versioning](https://semver.org): `@v1` always points to the latest compatible `1.x` release.
 
+## [Unreleased]
+
+- **Count scale on every style.** Modern mountains get a y-axis with contribution counts, and each day's summit now sits exactly at its count. Both city looks get a height ruler beside the district. Scenic mountains label counts whenever axes are on, not only with grid lines. `axes=0` hides them all.
+
 ## [1.1.0] - 2026-12-03
 
 - **Seasons:** `season=winter|spring|summer|autumn` adds falling snow, drifting petals, fireflies or falling leaves to mountains and city. `season=auto` follows the month of your latest contribution (`hemi=south` for the southern hemisphere).

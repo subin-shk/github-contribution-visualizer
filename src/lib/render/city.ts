@@ -5,7 +5,7 @@ import { createRng, hashString, range, type Rng } from '../util/random.ts';
 import { weekday } from '../util/dates.ts';
 import { dateTicks } from './axis.ts';
 import { celestial, clouds, type RenderContext } from './frame.ts';
-import { buildingHeight, intensity, movingAverage } from './scale.ts';
+import { buildingHeight, intensity, movingAverage, niceTicks } from './scale.ts';
 import { el, num, points, text } from './svg.ts';
 import type { HitTarget, V2 } from './types.ts';
 
@@ -592,10 +592,41 @@ export function renderCity(ctx: RenderContext): { svg: string; targets: HitTarge
     }
     out.push(el('g', { class: 'axis' }, marks));
   }
+  out.push(heightRuler(ctx, P, cols, rows, tokens.textMuted, rows === 1 ? 'left' : 'right'));
 
   const targets = lotTargets(P, lots);
 
   return { svg: el('defs', {}, defs) + el('g', { class: 'city-scene' }, out), targets };
+}
+
+/**
+ * A vertical scale standing beside the district (past its right end, or before its left end for
+ * a single row, where that corner is free), drawn in the same
+ * projection as the towers, so a tower's height reads against it like a ruler. Labels are
+ * contribution counts; the busiest day is always marked.
+ */
+export function heightRuler(ctx: RenderContext, P: Projection, cols: number, rows: number, color: string, side: 'left' | 'right' = 'right'): string {
+  const { series, config, fontSize: fs, width } = ctx;
+  if (!config.showAxes || !(series.max > 0)) return '';
+  const maxUnits = maxBuildingUnits(series.days.length, config.city.heightScale);
+  const [bx, by] = side === 'right' ? project(P, cols + CITY_MARGIN + 0.75, rows + CITY_MARGIN, 0) : project(P, -CITY_MARGIN - 0.75, rows + CITY_MARGIN, 0);
+  const unit = project(P, 0, 0, 0)[1] - project(P, 0, 0, 1)[1];
+  const yAt = (count: number) => by - buildingHeight(count, series.max, config.scale, maxUnits) * unit;
+  const ticks = [series.max];
+  for (const c of niceTicks(series.max, 4).reverse()) {
+    if (c < series.max && yAt(c) - yAt(ticks.at(-1)!) >= fs * 1.1 && by - yAt(c) >= fs * 0.9) ticks.push(c);
+  }
+  const size = fs * 0.66;
+  const right = side === 'right' ? bx + fs * 2.6 < width - 4 : bx - fs * 2.6 < 4;
+  const lx = right ? bx + fs * 0.5 : bx - fs * 0.5;
+  return el('g', { class: 'ruler', 'aria-hidden': 'true' }, [
+    el('line', { x1: bx, x2: bx, y1: by, y2: yAt(series.max), stroke: color, 'stroke-opacity': 0.55, 'stroke-width': 1 }),
+    el('line', { x1: bx - 3, x2: bx + 3, y1: by, y2: by, stroke: color, 'stroke-opacity': 0.55 }),
+    ...ticks.flatMap((c) => [
+      el('line', { x1: bx - 3, x2: bx + 3, y1: yAt(c), y2: yAt(c), stroke: color, 'stroke-opacity': 0.8 }),
+      text(String(c), { x: lx, y: yAt(c) + size * 0.35, 'font-size': size, fill: color, 'text-anchor': right ? 'start' : 'end' }),
+    ]),
+  ]);
 }
 
 /** Hover regions for the interactive preview: each lot's screen hull, nearest first. */

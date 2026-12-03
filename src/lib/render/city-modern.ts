@@ -15,7 +15,7 @@ import {
   peakText,
   type CardTheme,
 } from './card.ts';
-import { boxFaces, cityLayout, depth, lotTargets, project, SLAB_DEPTH, windowOverlay, windowPatterns, type Face } from './city.ts';
+import { boxFaces, cityLayout, depth, heightRuler, lotTargets, project, SLAB_DEPTH, windowOverlay, windowPatterns, type Face } from './city.ts';
 import type { RenderContext } from './frame.ts';
 import { el, points, text } from './svg.ts';
 import type { HitTarget } from './types.ts';
@@ -124,6 +124,7 @@ export function renderModernCity(ctx: RenderContext): { svg: string; targets: Hi
     }
     out.push(el('g', { class: 'axis' }, labels));
   }
+  out.push(heightRuler(fitCtx, P, cols, rows, th.muted, rows === 1 ? 'left' : 'right'));
 
   // Pin on the tallest tower.
   if (busiest) {

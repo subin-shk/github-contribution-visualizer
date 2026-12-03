@@ -213,14 +213,15 @@ export function renderMountains(ctx: RenderContext): { svg: string; targets: Hit
 
   // --- Grid lines sit behind the data range so peaks read against them. ---
   const space = peakSpace(ctx);
-  if (config.showGrid && series.max > 0) {
+  // Count labels show with the axes; full-width lines only with the grid, short ticks otherwise.
+  if ((config.showGrid || config.showAxes) && series.max > 0) {
     const lines: string[] = [];
     for (const v of niceTicks(series.max, 4)) {
       const y = baseline - mountainHeight(v, series.max, config.scale, space);
-      lines.push(el('line', { x1: plot.x, x2: plot.x + plot.w, y1: y, y2: y }));
+      lines.push(el('line', { x1: plot.x, x2: config.showGrid ? plot.x + plot.w : plot.x + fontSize * 0.5, y1: y, y2: y }));
       lines.push(text(String(v), { x: plot.x + 2, y: y - 3, 'font-size': fontSize * 0.7, fill: tokens.textMuted, stroke: 'none' }));
     }
-    out.push(el('g', { class: 'grid', stroke: tokens.grid, 'stroke-dasharray': '3 4' }, lines));
+    out.push(el('g', { class: 'grid', stroke: tokens.grid, 'stroke-dasharray': config.showGrid ? '3 4' : undefined }, lines));
   }
 
   // --- The data range. ---

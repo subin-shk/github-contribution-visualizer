@@ -16,7 +16,7 @@ import {
 } from './card.ts';
 import type { RenderContext } from './frame.ts';
 import { appendMonotone } from './graph.ts';
-import { intensity, movingAverage } from './scale.ts';
+import { intensity, movingAverage, niceTicks } from './scale.ts';
 import { el, path, text } from './svg.ts';
 import type { HitTarget } from './types.ts';
 
@@ -41,15 +41,32 @@ export function gaussian(values: readonly number[], sigma: number): number[] {
   });
 }
 
-const normalize = (values: number[]) => {
-  const max = Math.max(0, ...values);
-  return max > 0 ? values.map((v) => v / max) : values.map(() => 0);
-};
+/**
+ * Upper envelope of one bell-shaped peak per value: each day keeps its exact height at its own
+ * index (unless a taller neighbor's slope covers it), and the slopes between days form the ridge.
+ */
+export function peakEnvelope(values: readonly number[], sigma: number): number[] {
+  if (sigma < 0.05) return [...values];
+  const radius = Math.ceil(sigma * 3);
+  const falloff = Array.from({ length: radius + 1 }, (_, d) => Math.exp(-(d * d) / (2 * sigma * sigma)));
+  return values.map((_, i) => {
+    let best = 0;
+    for (let d = -radius; d <= radius; d++) {
+      const v = values[i + d];
+      if (v !== undefined) best = Math.max(best, v * falloff[Math.abs(d)]!);
+    }
+    return best;
+  });
+}
+
+/** Ridge height (0–1 of the plot) of a day with intensity t; a little floor keeps empty days visible. */
+export const RIDGE_FLOOR = 0.025;
+const ridgeY = (t: number) => RIDGE_FLOOR + (1 - RIDGE_FLOOR) * t;
 
 export interface Ridges {
-  /** Daily ridge heights, 0–1 of the plot, busiest day at 1. */
+  /** Daily ridge heights, 0–1 of the plot: each day's summit sits exactly at its count, busiest at 1. */
   front: number[];
-  /** Trend ridge heights, 0–1. */
+  /** Trend ridge heights on the same scale: the average count over the trend window. */
   back: number[];
   /** Days averaged by the trend (28 for a year, 7 for a month). */
   trendDays: number;
@@ -59,10 +76,12 @@ export function ridgeHeights(counts: readonly number[], max: number, scale: Para
   const n = counts.length;
   const long = n > 60;
   const t = counts.map((c) => intensity(c, max, scale));
-  const sigma = (long ? 0.6 : 0.25) + (smoothness / 100) * (long ? 1.6 : 0.55);
-  const front = normalize(gaussian(t, sigma)).map((v) => 0.025 + 0.975 * v);
+  // Slope width: wider for a year so 365 peaks merge into ranges.
+  const sigma = (long ? 1.6 : 0.55) + (smoothness / 100) * (long ? 4 : 0.7);
+  const front = peakEnvelope(t, sigma).map(ridgeY);
   const trendDays = long ? 28 : 7;
-  const back = normalize(gaussian(movingAverage(t, Math.floor(trendDays / 2)), long ? 2.5 : 1)).map((v) => 0.12 + 0.8 * v);
+  const avg = gaussian(movingAverage([...counts], Math.floor(trendDays / 2)), long ? 2.5 : 1);
+  const back = avg.map((c) => ridgeY(intensity(c, max, scale)));
   return { front, back, trendDays };
 }
 
@@ -76,7 +95,13 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
   const baseline = body.y + body.h - axisH;
   const top = body.y + fs * 1.9; // headroom for the flag label
   const H = Math.max(20, baseline - top);
-  const xAt = (i: number) => (n > 1 ? body.x + (i / (n - 1)) * body.w : body.x + body.w / 2);
+  // Y-axis: contribution counts at round values, so each summit can be read off the scale.
+  const yTicks = config.showAxes && series.max > 0 ? countTicks(series.max, config.scale, H, fs) : [];
+  const gutter = yTicks.length ? Math.max(...yTicks.map((c) => String(c).length)) * fs * 0.62 * 0.62 + fs * 0.7 : 0;
+  const plotX = body.x + gutter;
+  const plotW = body.w - gutter;
+  const yAt = (count: number) => baseline - ridgeY(intensity(count, series.max, config.scale)) * H;
+  const xAt = (i: number) => (n > 1 ? plotX + (i / (n - 1)) * plotW : plotX + plotW / 2);
   const { front, back, trendDays } = ridgeHeights(
     series.days.map((d) => d.count),
     series.max,
@@ -93,9 +118,18 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
 
   // Sky: stars and a full moon high on the left.
   const moonR = Math.max(9, Math.min(fs * 1.3, H * 0.13));
-  const moon = cardMoon(ctx, th, body.x + body.w * 0.1, top + H * 0.2, moonR, false);
+  const moon = cardMoon(ctx, th, plotX + plotW * 0.1, top + H * 0.2, moonR, false);
   defs.push(...moon.defs);
   out.push(cardStars(ctx, th, { x: body.x, y: body.y, w: body.w, h: H * 0.75 }), moon.svg);
+
+  if (yTicks.length) {
+    out.push(
+      el('g', { class: 'y-axis' }, [
+        el('g', { stroke: th.muted, 'stroke-opacity': 0.3, 'stroke-dasharray': '2 4' }, yTicks.map((c) => el('line', { x1: plotX, x2: plotX + plotW, y1: yAt(c), y2: yAt(c) }))),
+        el('g', { fill: th.muted, 'font-size': fs * 0.66, 'text-anchor': 'end' }, yTicks.map((c) => text(String(c), { x: plotX - fs * 0.35, y: yAt(c) + fs * 0.22 }))),
+      ]),
+    );
+  }
 
   // Month markers behind the ridges.
   const ticks = dateTicks(series.days.map((d) => d.date), config.range);
@@ -144,7 +178,7 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
       const clip = ctx.id('mm-snow');
       defs.push(el('clipPath', { id: clip }, el('path', { d: frontD })));
       const snowY = baseline - SNOWLINE * H;
-      out.push(el('rect', { x: body.x, y: top - fs, width: body.w, height: snowY - top + fs, fill: th.snow, opacity: 0.96, 'clip-path': `url(#${clip})` }));
+      out.push(el('rect', { x: plotX, y: top - fs, width: plotW, height: snowY - top + fs, fill: th.snow, opacity: 0.96, 'clip-path': `url(#${clip})` }));
     }
     out.push(el('path', { d: lineOnly(frontPts), fill: 'none', stroke: lighten(th.accent, 0.3), 'stroke-width': 1.4, 'stroke-linejoin': 'round' }));
   }
@@ -154,11 +188,11 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
     const labels = ticks.map((tk) => {
       // Month names sit mid-month; weekly dates sit on their day.
       const half = (tk.label.length * fs * 0.66 * 0.7) / 2 + fs * 0.3;
-      const raw = n > 60 ? xAt(tk.index) + (body.w / n) * 15 : xAt(tk.index);
-      const x = Math.min(body.x + body.w - half, Math.max(body.x + half, raw));
+      const raw = n > 60 ? xAt(tk.index) + (plotW / n) * 15 : xAt(tk.index);
+      const x = Math.min(plotX + plotW - half, Math.max(plotX + half, raw));
       return text(tk.label.toUpperCase(), { x, y: baseline + axisH * 0.68, 'text-anchor': 'middle', 'font-size': fs * 0.66, 'letter-spacing': fs * 0.08, fill: th.muted });
     });
-    out.push(el('rect', { x: body.x, y: baseline, width: body.w, height: axisH, fill: th.band }), el('g', { class: 'axis' }, labels));
+    out.push(el('rect', { x: plotX, y: baseline, width: plotW, height: axisH, fill: th.band }), el('g', { class: 'axis' }, labels));
   }
 
   // Flag on the busiest day.
@@ -167,7 +201,7 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
     const p = frontPts[i]!;
     const poleTop = Math.max(body.y + fs * 0.2, p.y - fs * 1.9);
     const fw = fs * 0.85;
-    const anchor = p.x > body.x + body.w - fs * 7 ? 'end' : 'start';
+    const anchor = p.x > plotX + plotW - fs * 7 ? 'end' : 'start';
     out.push(
       el('g', { class: 'peak' }, [
         el('line', { x1: p.x, x2: p.x, y1: p.y, y2: poleTop, stroke: th.text, 'stroke-width': 1.2 }),
@@ -187,7 +221,7 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
     cardCredit(ctx, th),
   ];
 
-  const half = n > 1 ? body.w / (n - 1) / 2 : body.w / 2;
+  const half = n > 1 ? plotW / (n - 1) / 2 : plotW / 2;
   const targets: HitTarget[] = frontPts.map((p, i) => ({
     index: i,
     date: series.days[i]!.date,
@@ -204,4 +238,19 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
     svg: cardAnimationStyle(ctx) + el('defs', {}, defs) + bg.svg + el('g', { class: 'mountains-modern' }, out) + chrome.join(''),
     targets,
   };
+}
+
+/**
+ * Round counts for the y-axis, kept far enough apart to read on a nonlinear scale. The busiest
+ * count is always labeled, since it is the top of the scale.
+ */
+export function countTicks(max: number, scale: Parameters<typeof intensity>[2], H: number, fs: number): number[] {
+  const y = (c: number) => ridgeY(intensity(c, max, scale)) * H;
+  const minGap = fs * 1.15;
+  const kept: number[] = [max];
+  for (const c of niceTicks(max, 4).reverse()) {
+    if (c >= max) continue;
+    if (y(kept.at(-1)!) - y(c) >= minGap) kept.push(c);
+  }
+  return kept.reverse();
 }

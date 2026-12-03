@@ -36,8 +36,8 @@
 Mountains and City come in two looks (URL key `look`):
 
 - **Modern** (default, `look=modern`): a card with a `~/login · style` header, four stats (contributions, busiest day, active days, longest streak), a caption that says how to read the picture, and a legend.
-  - **Mountains**: the front ridge is the daily count, the back ridge the 4-week trend (7-day for 30 days), snow covers everything above 60% of the tallest peak, and a flag marks the busiest day.
-  - **City**: GitHub's weeks × weekdays grid as an isometric district (30 days become one row). Each active day is a tower colored and sized by its count; the tallest is pinned and labeled.
+  - **Mountains**: each day is a peak whose summit sits at its count on the y-axis; the back ridge is the 4-week average (7-day for 30 days), snow covers everything above 60% of the scale, and a flag marks the busiest day.
+  - **City**: GitHub's weeks × weekdays grid as an isometric district (30 days become one row). Each active day is a tower colored and sized by its count; the tallest is pinned and labeled, and a height ruler beside the district reads tower heights as contribution counts.
   - Old `look=blueprint` URLs map to `modern`.
 - **Scenic** (`look=scenic`): the illustrated versions: layered ranges with forests and glow, or a city of houses, towers, parks, street lamps and a skyline.
 
