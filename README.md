@@ -41,7 +41,7 @@ Requires Node.js **22.18+** (the CLI and GitHub Action run TypeScript directly v
 
 ### Two ways to run it
 
-- **Design-only (no token, recommended for public sites).** Leave `GITHUB_TOKEN` unset. The site never calls GitHub: people design with **clearly labeled demo data** (every demo image is stamped `DEMO DATA · not real GitHub activity`), type their username and copy a GitHub Actions workflow. The workflow runs in their own repository with the token GitHub gives every run and commits their real image there. Your site needs no API access and has no rate limit to manage. Generated workflows use this repository's action (`subin-shk/github-contribution-visualizer@main`); set `NEXT_PUBLIC_ACTION_REPO` only if you publish your own fork.
+- **Design-only (no token, recommended for public sites).** Leave `GITHUB_TOKEN` unset. The site starts on **clearly labeled demo data** (every demo image is stamped `DEMO DATA · not real GitHub activity`). When someone enters a username, the browser previews that account's public contribution calendar through the open, CORS-enabled [github-contributions-api](https://github-contributions-api.jogruber.de) (only the username is sent; see `src/lib/contributions/public-api.ts`), and they copy a GitHub Actions workflow. The workflow runs in their own repository with the token GitHub gives every run and commits their real image there. Your site needs no API access and has no rate limit to manage. Generated workflows use this repository's action (`subin-shk/github-contribution-visualizer@main`); set `NEXT_PUBLIC_ACTION_REPO` only if you publish your own fork.
 - **Live (with `GITHUB_TOKEN`).** The site also previews real data and offers a hosted image URL (`/api/world`). Every lookup and uncached README view spends your token's rate limit (about 5,000 requests per hour).
 
 ### Environment variables
@@ -54,7 +54,7 @@ Requires Node.js **22.18+** (the CLI and GitHub Action run TypeScript directly v
 
 ### Deploying to GitHub Pages
 
-`.github/workflows/pages.yml` publishes the site to https://subin-shk.github.io/github-contribution-visualizer/ on every push to `main`. Pages only serves static files, so that build sets `STATIC_EXPORT=1` (static export served from `/<repo-name>`), leaves out the `/api` routes and runs in design-only mode: visitors design with demo data and copy the GitHub Actions workflow, which renders their real image in their own repository. Hosted image URLs and live previews need a server deployment (e.g. Vercel) with `GITHUB_TOKEN`.
+`.github/workflows/pages.yml` publishes the site to https://subin-shk.github.io/github-contribution-visualizer/ on every push to `main`. Pages only serves static files, so that build sets `STATIC_EXPORT=1` (static export served from `/<repo-name>`), leaves out the `/api` routes and runs in design-only mode: visitors preview their real public calendar in the browser and copy the GitHub Actions workflow, which renders their image in their own repository. Hosted image URLs (`/api/world`) need a server deployment (e.g. Vercel) with `GITHUB_TOKEN`.
 
 To publish a fork: **Settings → Pages → Source: GitHub Actions**, then push to `main`.
 

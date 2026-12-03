@@ -62,7 +62,7 @@ export async function fetchGitHubContributions(rawLogin: string, options: FetchO
       headers: {
         Authorization: `Bearer ${options.token}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'contribution-world',
+        'User-Agent': 'github-contribution-visualizer',
       },
       body: JSON.stringify({
         query: QUERY,

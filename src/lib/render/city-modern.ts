@@ -4,6 +4,7 @@ import {
   accentRamp,
   cardAnimationStyle,
   cardBackground,
+  cardCredit,
   cardDemoPill,
   cardFooter,
   cardHeader,
@@ -145,6 +146,7 @@ export function renderModernCity(ctx: RenderContext): { svg: string; targets: Hi
     cardHeader(ctx, th, 'city', `Last ${series.days.length} days · one tower per day`),
     cardFooter(ctx, th, caption, { from: 'empty lot', to: 'skyscraper', colors: [th.tile, ...[0.1, 0.35, 0.6, 0.8, 1].map((t) => towerColor({ ...th, deep: ramp[0]! }, t))] }),
     series.source === 'demo' ? cardDemoPill(ctx, th, body.x + body.w, body.y) : '',
+    cardCredit(ctx, th),
   ];
 
   return {

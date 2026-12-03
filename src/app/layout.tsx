@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Contribution World: your GitHub activity, reimagined',
+  title: 'GitHub Contribution Visualizer: your GitHub activity, reimagined',
   description:
-    'Turn your real GitHub contribution graph into a mountain range or an isometric city, then drop it into your profile README as an SVG.',
+    'Turn your real GitHub contribution graph into an animated mountain range, an isometric city or a line graph, then drop it into your profile README as an SVG.',
 };
 
 export const viewport: Viewport = {

@@ -113,7 +113,8 @@ export function cardLayout(ctx: RenderContext): CardLayout {
   const { width, height, fontSize: fs, config } = ctx;
   const pad = Math.round(Math.max(14, width * 0.028));
   const headerBottom = config.showTitle ? pad + fs * 3.5 : pad;
-  const footerBaseline = height - pad * 0.85;
+  // Leaves room under the footer for the small credit line.
+  const footerBaseline = height - pad * 1.05;
   const bodyBottom = config.showTitle ? footerBaseline - fs * 1.75 : height - pad;
   return { pad, headerBottom, footerBaseline, body: { x: pad, y: headerBottom + fs * 0.4, w: width - pad * 2, h: Math.max(40, bodyBottom - headerBottom - fs * 0.4) } };
 }
@@ -201,6 +202,23 @@ export function cardFooter(ctx: RenderContext, th: CardTheme, caption: string, l
     text(legend.to, { x: width - pad, y, 'text-anchor': 'end', 'font-size': size, fill: th.muted }),
   );
   return el('g', { class: 'card-footer' }, out);
+}
+
+/** Small, faded credit in the bottom-right corner, under the legend. */
+export function cardCredit(ctx: RenderContext, th: CardTheme): string {
+  const { config, width, height, fontSize: fs } = ctx;
+  if (!config.showTitle) return '';
+  const { pad } = cardLayout(ctx);
+  return text('GitHub Contribution Visualizer', {
+    x: width - pad,
+    y: height - pad * 0.3,
+    'text-anchor': 'end',
+    'font-size': Math.max(7, fs * 0.52),
+    'letter-spacing': 0.3,
+    fill: th.muted,
+    opacity: 0.5,
+    class: 'credit',
+  });
 }
 
 /** Labeled pill so demo data is never mistaken for real activity. */

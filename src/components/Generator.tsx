@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { cloneDefaults, type VisualizationStyle, type WorldConfig } from '@/lib/config/schema.ts';
 import { createDemoSeries } from '@/lib/contributions/demo.ts';
-import { errorMessage } from '@/lib/contributions/errors.ts';
+import { ContributionError, errorMessage } from '@/lib/contributions/errors.ts';
+import { fetchPublicSeries } from '@/lib/contributions/public-api.ts';
 import type { ContributionSeries } from '@/lib/contributions/types.ts';
 import { sliceRange } from '@/lib/contributions/normalize.ts';
 import { normalizeUsername } from '@/lib/contributions/username.ts';
@@ -93,17 +94,26 @@ export function Generator() {
         dispatch({ type: 'loadError', code: 'INVALID_USERNAME', message: errorMessage('INVALID_USERNAME') });
         return;
       }
-      // Design-only deployment: nothing is fetched here. The username goes into the workflow,
-      // which renders real data inside the user's own repository.
-      if (serverConfigured === false) {
-        dispatch({ type: 'clearError' });
-        document.getElementById('export')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       dispatch({ type: 'loadStart' });
+      // No server token (e.g. GitHub Pages): preview from the public calendar in the browser.
+      // The README image still comes from the workflow, which works even if this preview fails.
+      if (serverConfigured === false) {
+        try {
+          dispatch({ type: 'loadSuccess', series: await fetchPublicSeries(login, controller.signal) });
+        } catch (err) {
+          if ((err as Error).name === 'AbortError') return;
+          const code = err instanceof ContributionError ? err.code : 'NETWORK_ERROR';
+          dispatch({
+            type: 'loadError',
+            code,
+            message: code === 'NOT_FOUND' ? errorMessage('NOT_FOUND') : 'The preview service didn’t respond. Your workflow below still works: it reads GitHub directly.',
+          });
+        }
+        return;
+      }
       try {
         const res = await fetch(`/api/contributions?user=${encodeURIComponent(login)}`, { signal: controller.signal });
         const body: unknown = await res.json().catch(() => null);
@@ -138,7 +148,11 @@ export function Generator() {
   const isDemo = series?.source === 'demo';
   /** No GITHUB_TOKEN on the server: the site is a designer, and real data comes from the Action. */
   const designOnly = serverConfigured === false;
-  const workflowLogin = series && !isDemo ? series.login : designOnly ? normalizeUsername(state.username) : null;
+  const previewLogin = series && !isDemo ? series.login : null;
+  // Design-only: the workflow follows the username field, even if the preview service is down,
+  // but never a username that was just reported as not existing.
+  const typedLogin = state.error?.code === 'NOT_FOUND' ? null : normalizeUsername(state.username);
+  const workflowLogin = designOnly ? (typedLogin ?? previewLogin) : previewLogin;
   const zoneClock = config.theme === 'auto' ? formatZoned(now, config.timeZone) : null;
   const clock = result?.clock;
 
@@ -165,14 +179,14 @@ export function Generator() {
             />
           </div>
           <button type="submit" className="btn btn--primary btn--lg" disabled={state.status === 'loading'}>
-            {state.status === 'loading' ? 'Generating…' : designOnly ? 'Get my workflow' : 'Generate'}
+            {state.status === 'loading' ? 'Generating…' : 'Generate'}
           </button>
         </div>
         <p id="lookup-help" className="lookup__help">
           {designOnly
-            ? 'Design with demo data here. A GitHub Action in your own repository renders your real contributions, so this site never reads your data.'
+            ? 'Previews your public contribution calendar (only the username is sent, to a public contributions API). Your README image is rendered by a GitHub Action in your own repository.'
             : 'Reads public contribution counts for the last year from GitHub’s GraphQL API.'}{' '}
-          {isDemo || designOnly ? null : (
+          {isDemo ? null : (
             <button type="button" className="link-btn" onClick={showDemo}>
               Switch to demo data
             </button>

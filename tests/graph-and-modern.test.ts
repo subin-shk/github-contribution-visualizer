@@ -205,6 +205,13 @@ describe('modern look (mountains and city)', () => {
     expect(ridgeHeights(new Array(365).fill(0), 0, 'sqrt', 50).trendDays).toBe(28);
   });
 
+  it.each(styles)('%s carries a small credit, hidden with the labels', (style) => {
+    const on = renderWorld({ series: seriesFrom(counts), config: cfg({ style }), now: NOW }).svg;
+    expect(on).toMatch(/opacity="0.5" class="credit">GitHub Contribution Visualizer</);
+    const off = renderWorld({ series: seriesFrom(counts), config: cfg({ style, showTitle: false }), now: NOW }).svg;
+    expect(off).not.toContain('GitHub Contribution Visualizer');
+  });
+
   it('gaussian smoothing preserves a constant series', () => {
     expect(gaussian([3, 3, 3, 3], 2).every((v) => Math.abs(v - 3) < 1e-9)).toBe(true);
   });

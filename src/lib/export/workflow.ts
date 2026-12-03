@@ -1,7 +1,7 @@
 import { configToParams, type WorldConfig } from '../config/schema.ts';
 
 export interface WorkflowInput {
-  /** owner/repo hosting Contribution World (the composite action). */
+  /** owner/repo hosting GitHub Contribution Visualizer (the composite action). */
   actionRepo: string;
   login: string;
   config: WorldConfig;
@@ -27,7 +27,7 @@ export function buildWorkflowYaml({ actionRepo, login, config, output = 'contrib
   const repo = REPO.test(actionRepo) ? actionRepo : 'OWNER/contribution-world';
   const file = OUTPUT.test(output) && !output.includes('..') ? output : 'contribution-world.svg';
   const options = configToParams(config).toString();
-  return `name: Contribution World
+  return `name: GitHub Contribution Visualizer
 
 on:
   schedule:
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Render contribution world
+      - name: Render contribution graph
         uses: ${repo}@main
         with:
           username: ${q(login)}
@@ -55,6 +55,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ${q(file)}
-          git diff --staged --quiet || (git commit -m "Update contribution world" && git push)
+          git diff --staged --quiet || (git commit -m "Update contribution graph" && git push)
 `;
 }

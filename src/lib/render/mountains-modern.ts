@@ -4,6 +4,7 @@ import {
   accentRamp,
   cardAnimationStyle,
   cardBackground,
+  cardCredit,
   cardDemoPill,
   cardFooter,
   cardHeader,
@@ -183,6 +184,7 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
     // The white swatch stands for snow, so it only appears when snowcaps are drawn.
     cardFooter(ctx, th, caption, { from: 'valley', to: 'summit', colors: config.mountains.snowcaps ? [ramp[0]!, ramp[1]!, ramp[2]!, th.snow] : accentRamp(th, 4) }),
     series.source === 'demo' ? cardDemoPill(ctx, th, body.x + body.w, body.y) : '',
+    cardCredit(ctx, th),
   ];
 
   const half = n > 1 ? body.w / (n - 1) / 2 : body.w / 2;

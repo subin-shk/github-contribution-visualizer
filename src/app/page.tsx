@@ -8,7 +8,7 @@ export default function Home() {
         <div className="container site-header__inner">
           <a href="#main" className="brand">
             <Logo />
-            <span>Contribution World</span>
+            <span>GitHub Contribution Visualizer</span>
           </a>
           <nav aria-label="Primary" className="nav">
             <a href="#preview">Generator</a>
@@ -71,8 +71,8 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container site-footer__inner">
-          <span>Contribution World. Not affiliated with GitHub.</span>
-          <span>Contribution data © its owners, via the GitHub GraphQL API.</span>
+          <span>GitHub Contribution Visualizer. Not affiliated with GitHub.</span>
+          <span>Contribution data © its owners, from GitHub’s public contribution calendar.</span>
         </div>
       </footer>
     </>

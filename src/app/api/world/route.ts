@@ -55,7 +55,7 @@ export async function GET(request: Request): Promise<Response> {
   } catch (err) {
     const error = err instanceof ContributionError ? err : new ContributionError('UPSTREAM_ERROR', { cause: err });
     if (!(err instanceof ContributionError)) console.error('world: unexpected failure', err);
-    return new Response(renderMessage('Contribution World could not render this image', error.message), {
+    return new Response(renderMessage('GitHub Contribution Visualizer could not render this image', error.message), {
       headers: {
         ...BASE_HEADERS,
         'Cache-Control': 'public, max-age=300',

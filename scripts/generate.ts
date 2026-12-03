@@ -1,5 +1,5 @@
 /**
- * Render a Contribution World SVG from the command line. Used by the GitHub Action, and handy locally.
+ * Render a GitHub Contribution Visualizer SVG from the command line. Used by the GitHub Action, and handy locally.
  * Runs on plain Node >= 22.18 (built-in TypeScript type stripping), with no npm install needed.
  *
  *   GITHUB_TOKEN=... node scripts/generate.ts --user octocat --options "style=city&theme=night" --out world.svg
@@ -55,6 +55,6 @@ try {
   );
 } catch (err) {
   const message = err instanceof ContributionError ? `${err.code}: ${err.message}` : err instanceof Error ? err.message : String(err);
-  console.error(`Contribution World failed: ${message}`);
+  console.error(`GitHub Contribution Visualizer failed: ${message}`);
   process.exit(1);
 }

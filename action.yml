@@ -1,6 +1,6 @@
-name: Contribution World
-description: Render your GitHub contribution activity as a mountain range or an isometric city SVG.
-author: Contribution World
+name: GitHub Contribution Visualizer
+description: Render your GitHub contributions as an animated mountain range, isometric city or line graph SVG.
+author: subin-shk
 branding:
   icon: bar-chart-2
   color: blue
@@ -10,7 +10,7 @@ inputs:
     description: GitHub login whose contributions are rendered.
     required: true
   options:
-    description: Settings as a query string, exactly as produced by the Contribution World generator (e.g. "style=city&theme=night").
+    description: Settings as a query string, exactly as produced by the GitHub Contribution Visualizer site (e.g. "style=city&theme=night").
     required: false
     default: ''
   output:

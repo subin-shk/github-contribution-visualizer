@@ -100,8 +100,16 @@ export function ExportPanel({ series, config, svg, baseUrl, serverConfigured, ac
 
       {designOnly ? (
         <p className="note" role="note">
-          The preview and downloads use <strong>demo data</strong>. Your README image is made by a GitHub Action in your own repository, which reads your real contributions
-          with the token GitHub gives every workflow run. This site never fetches your data.
+          {isDemo ? (
+            <>
+              The preview and downloads use <strong>demo data</strong>. Enter your username above to preview your own contributions.{' '}
+            </>
+          ) : (
+            <>
+              The preview and downloads show <strong>@{login}</strong>’s public contributions.{' '}
+            </>
+          )}
+          For your README, add the workflow below: it renders the image in your own repository with the token GitHub gives every workflow run, and keeps it up to date.
         </p>
       ) : isDemo ? (
         <p className="note note--demo" role="note">
