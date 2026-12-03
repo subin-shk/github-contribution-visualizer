@@ -2,7 +2,7 @@
 
 All notable changes to this project. The GitHub Action follows [semantic versioning](https://semver.org): `@v1` always points to the latest compatible `1.x` release.
 
-## [Unreleased]
+## [1.1.1] - 2026-12-03
 
 - **Count scale on every style.** Modern mountains get a y-axis with contribution counts, and each day's summit now sits exactly at its count. Both city looks get a height ruler beside the district. Scenic mountains label counts whenever axes are on, not only with grid lines. `axes=0` hides them all.
 
