@@ -1,0 +1,22 @@
+name: Bug report
+description: Something renders wrong or the workflow fails.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include a screenshot of the image if it looks wrong.
+    validations:
+      required: true
+  - type: input
+    id: options
+    attributes:
+      label: Options
+      description: The `options` string from your workflow, or the settings you picked on the site.
+      placeholder: style=mountains&range=30d
+  - type: textarea
+    id: logs
+    attributes:
+      label: Workflow log (if the Action failed)
+      render: text

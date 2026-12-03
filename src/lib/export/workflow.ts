@@ -8,6 +8,9 @@ export interface WorkflowInput {
   output?: string;
 }
 
+/** Major-version tag generated workflows pin, so fixes arrive without breaking changes. */
+export const ACTION_VERSION = 'v1';
+
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const OUTPUT = /^[A-Za-z0-9_./-]+\.svg$/;
 
@@ -44,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Render contribution graph
-        uses: ${repo}@main
+        uses: ${repo}@${ACTION_VERSION}
         with:
           username: ${q(login)}
           options: ${q(options)}

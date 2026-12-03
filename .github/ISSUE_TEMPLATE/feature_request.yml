@@ -1,0 +1,11 @@
+name: Idea or new look
+description: Suggest a style, palette, option or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Sketches or reference images help a lot.
+    validations:
+      required: true

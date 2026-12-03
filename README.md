@@ -1,10 +1,26 @@
 # github-contribution-visualizer
 
-**Live site: [subin-shk.github.io/github-contribution-visualizer](https://subin-shk.github.io/github-contribution-visualizer/)** · _Repository: [subin-shk/github-contribution-visualizer](https://github.com/subin-shk/github-contribution-visualizer)_
+<p align="center"><b>Your GitHub contributions as animated mountains, an isometric city or a clean line graph, right in your profile README.</b></p>
 
-Turn your real GitHub contribution graph into a **mountain range**, an **isometric city** or a plain **line graph**, customize it, and put it in your profile README as an SVG.
+<p align="center">
+  <a href="https://subin-shk.github.io/github-contribution-visualizer/"><b>✨ See yours in 5 seconds →</b></a>
+  &nbsp;·&nbsp; <a href="#use-the-action">Add it to your README</a>
+  &nbsp;·&nbsp; <a href="https://github.com/marketplace/actions/contribution-visualizer">GitHub Marketplace</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/subin-shk/github-contribution-visualizer/actions/workflows/ci.yml"><img src="https://github.com/subin-shk/github-contribution-visualizer/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/subin-shk/github-contribution-visualizer/releases"><img src="https://img.shields.io/github/v/release/subin-shk/github-contribution-visualizer?sort=semver" alt="Latest release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/subin-shk/github-contribution-visualizer" alt="MIT license" /></a>
+</p>
 
 ![Summit Card example (demo data)](examples/summit-card.svg)
+
+### Set it up in 3 steps
+
+1. **Design it.** Open the [live site](https://subin-shk.github.io/github-contribution-visualizer/), type your username and pick a style. Your real graph previews instantly; no sign-in.
+2. **Add the workflow.** Copy the generated workflow into `.github/workflows/contribution-visualizer.yml` in your profile repository (`<you>/<you>`) and run it once from the **Actions** tab. It uses GitHub's built-in token; no secrets to set up.
+3. **Show it.** Put `![My contributions](./contribution-world.svg)` in your README. The image refreshes every few hours.
 
 ![Grid City example (demo data)](examples/grid-city.svg)
 
@@ -29,6 +45,48 @@ Mountains and City come in two looks (URL key `look`):
 
 _Examples are rendered from labeled demo data (`npm run examples`)._
 
+## Use the Action
+
+Add `.github/workflows/contribution-visualizer.yml` to your profile repository (`<you>/<you>`), run it once from the **Actions** tab, then put `![My contributions](./contribution-world.svg)` in your README. The easiest way to get the `options` string is to design your image on the [live site](https://subin-shk.github.io/github-contribution-visualizer/) and copy the workflow it generates.
+
+```yaml
+name: Contribution Visualizer
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render contribution graph
+        uses: subin-shk/github-contribution-visualizer@v1
+        with:
+          username: ${{ github.repository_owner }}
+          options: 'style=mountains&range=30d'
+
+      - name: Commit image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contribution-world.svg
+          git diff --staged --quiet || (git commit -m "Update contribution graph" && git push)
+```
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `username` | required | GitHub login whose contributions are rendered. |
+| `options` | `''` | Settings as a query string, e.g. `style=city&theme=night` or `style=graph&range=30d`. |
+| `output` | `contribution-world.svg` | Path of the SVG to write. |
+| `token` | `${{ github.token }}` | Token for the GitHub API. The default is enough for public contributions. |
+
 ## Quick start
 
 ```bash
@@ -41,7 +99,7 @@ Requires Node.js **22.18+** (the CLI and GitHub Action run TypeScript directly v
 
 ### Two ways to run it
 
-- **Design-only (no token, recommended for public sites).** Leave `GITHUB_TOKEN` unset. The site starts on **clearly labeled demo data** (every demo image is stamped `DEMO DATA · not real GitHub activity`). When someone enters a username, the browser previews that account's public contribution calendar through the open, CORS-enabled [github-contributions-api](https://github-contributions-api.jogruber.de) (only the username is sent; see `src/lib/contributions/public-api.ts`), and they copy a GitHub Actions workflow. The workflow runs in their own repository with the token GitHub gives every run and commits their real image there. Your site needs no API access and has no rate limit to manage. Generated workflows use this repository's action (`subin-shk/github-contribution-visualizer@main`); set `NEXT_PUBLIC_ACTION_REPO` only if you publish your own fork.
+- **Design-only (no token, recommended for public sites).** Leave `GITHUB_TOKEN` unset. The site starts on **clearly labeled demo data** (every demo image is stamped `DEMO DATA · not real GitHub activity`). When someone enters a username, the browser previews that account's public contribution calendar through the open, CORS-enabled [github-contributions-api](https://github-contributions-api.jogruber.de) (only the username is sent; see `src/lib/contributions/public-api.ts`), and they copy a GitHub Actions workflow. The workflow runs in their own repository with the token GitHub gives every run and commits their real image there. Your site needs no API access and has no rate limit to manage. Generated workflows use this repository's action (`subin-shk/github-contribution-visualizer@v1`); set `NEXT_PUBLIC_ACTION_REPO` only if you publish your own fork.
 - **Live (with `GITHUB_TOKEN`).** The site also previews real data and offers a hosted image URL (`/api/world`). Every lookup and uncached README view spends your token's rate limit (about 5,000 requests per hour).
 
 ### Environment variables
@@ -110,7 +168,7 @@ When the site runs on `localhost` or a private address, the Export panel **says 
 
 ### Option B: GitHub Actions (no hosting needed)
 
-This repository is also a composite GitHub Action (`action.yml`). The Export panel generates a workflow for your profile repository that renders `contribution-world.svg` on a schedule and commits it; your README then references `./contribution-world.svg`. It uses the workflow's built-in token, so you don't need a personal token. The workflow step is `uses: subin-shk/github-contribution-visualizer@main`; forks can point it elsewhere with `NEXT_PUBLIC_ACTION_REPO`.
+This repository is also a composite GitHub Action (`action.yml`). The Export panel generates a workflow for your profile repository that renders `contribution-world.svg` on a schedule and commits it; your README then references `./contribution-world.svg`. It uses the workflow's built-in token, so you don't need a personal token. The workflow step is `uses: subin-shk/github-contribution-visualizer@v1` (the `v1` tag moves with compatible releases); forks can point it elsewhere with `NEXT_PUBLIC_ACTION_REPO`.
 
 | | Hosted URL | GitHub Actions |
 | --- | --- | --- |
@@ -142,6 +200,10 @@ src/components/         UI (Generator, Preview, ControlPanel, ExportPanel, …)
 scripts/                generate.ts (CLI/Action), render-examples.ts, test.mjs
 tests/                  Vitest suites
 ```
+
+## Contributing
+
+Ideas, new looks and fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
 ## License
 

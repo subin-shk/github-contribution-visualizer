@@ -78,7 +78,7 @@ describe('workflow export', () => {
   it('produces a workflow that passes settings as quoted YAML scalars', () => {
     const c = { ...cloneDefaults(), style: 'city' as const, theme: 'auto' as const, timeZone: 'Asia/Kathmandu' };
     const yaml = buildWorkflowYaml({ actionRepo: 'acme/contribution-world', login: 'octocat', config: c });
-    expect(yaml).toContain('uses: acme/contribution-world@main');
+    expect(yaml).toContain('uses: acme/contribution-world@v1');
     expect(yaml).toContain("username: 'octocat'");
     expect(yaml).toContain("options: 'style=city&theme=auto&tz=Asia%2FKathmandu'");
     expect(yaml).toContain("cron: '0 * * * *'");
@@ -87,7 +87,7 @@ describe('workflow export', () => {
 
   it('falls back to a placeholder for an invalid action repo and output path', () => {
     const yaml = buildWorkflowYaml({ actionRepo: 'bad repo; rm -rf /', login: 'octocat', config: cloneDefaults(), output: '../../etc/x.svg' });
-    expect(yaml).toContain('uses: OWNER/contribution-world@main');
+    expect(yaml).toContain('uses: OWNER/contribution-world@v1');
     expect(yaml).toContain("output: 'contribution-world.svg'");
   });
 });
