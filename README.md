@@ -1,4 +1,4 @@
-# Contribution World
+# github-contribution-visualizer
 
 _Repository: [subin-shk/github-contribution-visualizer](https://github.com/subin-shk/github-contribution-visualizer)_
 
