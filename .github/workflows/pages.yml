@@ -1,0 +1,57 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # GitHub Pages serves static files only. The API routes need a server, so the Pages build
+      # leaves them (and their tests, which the build type-checks) out; the page runs in
+      # design-only mode and real images come from the Action. The CI workflow tests everything.
+      - name: Remove server-only API routes
+        run: rm -rf src/app/api tests/routes.test.ts
+
+      - name: Build static site
+        run: npm run build
+        env:
+          STATIC_EXPORT: '1'
+          BASE_PATH: /${{ github.event.repository.name }}
+
+      - name: Disable Jekyll processing
+        run: touch out/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

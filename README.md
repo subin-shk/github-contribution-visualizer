@@ -1,6 +1,6 @@
 # github-contribution-visualizer
 
-_Repository: [subin-shk/github-contribution-visualizer](https://github.com/subin-shk/github-contribution-visualizer)_
+**Live site: [subin-shk.github.io/github-contribution-visualizer](https://subin-shk.github.io/github-contribution-visualizer/)** · _Repository: [subin-shk/github-contribution-visualizer](https://github.com/subin-shk/github-contribution-visualizer)_
 
 Turn your real GitHub contribution graph into a **mountain range**, an **isometric city** or a plain **line graph**, customize it, and put it in your profile README as an SVG.
 
@@ -51,6 +51,12 @@ Requires Node.js **22.18+** (the CLI and GitHub Action run TypeScript directly v
 | `GITHUB_TOKEN` | optional, server only | Enables live previews and hosted image URLs. Leave unset for design-only mode. Calls the GitHub GraphQL API. A fine-grained token with **no permissions** (or a classic token with no scopes) can read public contribution calendars. Never prefix it with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_SITE_URL` | optional | Public origin used in README image URLs. Defaults to the browser's origin. |
 | `NEXT_PUBLIC_ACTION_REPO` | optional | `owner/repo` whose `action.yml` generated workflows use. Defaults to `subin-shk/github-contribution-visualizer`. |
+
+### Deploying to GitHub Pages
+
+`.github/workflows/pages.yml` publishes the site to https://subin-shk.github.io/github-contribution-visualizer/ on every push to `main`. Pages only serves static files, so that build sets `STATIC_EXPORT=1` (static export served from `/<repo-name>`), leaves out the `/api` routes and runs in design-only mode: visitors design with demo data and copy the GitHub Actions workflow, which renders their real image in their own repository. Hosted image URLs and live previews need a server deployment (e.g. Vercel) with `GITHUB_TOKEN`.
+
+To publish a fork: **Settings → Pages → Source: GitHub Actions**, then push to `main`.
 
 ## Scripts
 

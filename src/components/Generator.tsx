@@ -19,6 +19,8 @@ import { StyleSelector } from './StyleSelector.tsx';
 
 const ACTION_REPO = process.env.NEXT_PUBLIC_ACTION_REPO || 'subin-shk/github-contribution-visualizer';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || null;
+/** Static build (GitHub Pages): there is no server, so the page is design-only from the start. */
+const STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 
 function isSeries(value: unknown): value is ContributionSeries {
   const s = value as ContributionSeries | null;
@@ -35,7 +37,7 @@ const noSubscribe = () => () => {};
 export function Generator() {
   const [state, dispatch] = useReducer(generatorReducer, undefined, initialState);
   const [now, setNow] = useState(() => new Date());
-  const [serverConfigured, setServerConfigured] = useState<boolean | null>(null);
+  const [serverConfigured, setServerConfigured] = useState<boolean | null>(STATIC_SITE ? false : null);
   const baseUrl = useSyncExternalStore(noSubscribe, () => SITE_URL ?? window.location.origin, () => SITE_URL);
   const abortRef = useRef<AbortController | null>(null);
   const { config, series, hydrated } = state;
@@ -47,6 +49,7 @@ export function Generator() {
     const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!saved && isValidTimeZone(browserZone)) config.timeZone = browserZone;
     dispatch({ type: 'hydrate', username: saved?.username ?? '', config, series: createDemoSeries(new Date()) });
+    if (STATIC_SITE) return;
     fetch('/api/status')
       .then((r) => (r.ok ? r.json() : null))
       .then((body: { githubConfigured?: boolean } | null) => setServerConfigured(body ? Boolean(body.githubConfigured) : null))
@@ -274,7 +277,7 @@ export function Generator() {
         </div>
       </section>
 
-      <Gallery onApply={applyPreset} />
+      <Gallery onApply={applyPreset} ready={hydrated} />
     </>
   );
 }
