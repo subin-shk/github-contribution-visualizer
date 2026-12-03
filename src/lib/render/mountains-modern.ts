@@ -180,7 +180,8 @@ export function renderModernMountains(ctx: RenderContext): { svg: string; target
   const ramp = accentRamp(th, 3);
   const chrome = [
     cardHeader(ctx, th, 'mountains', `Last ${n} days · one ridge per day`),
-    cardFooter(ctx, th, caption, { from: 'valley', to: 'summit', colors: [ramp[0]!, ramp[1]!, ramp[2]!, th.snow] }),
+    // The white swatch stands for snow, so it only appears when snowcaps are drawn.
+    cardFooter(ctx, th, caption, { from: 'valley', to: 'summit', colors: config.mountains.snowcaps ? [ramp[0]!, ramp[1]!, ramp[2]!, th.snow] : accentRamp(th, 4) }),
     series.source === 'demo' ? cardDemoPill(ctx, th, body.x + body.w, body.y) : '',
   ];
 
