@@ -1032,6 +1032,9 @@ code {
   gap: 18px;
   margin-top: 22px;
 }
+.how__grid--faq {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .how__grid article {
   padding: 18px;
   border-radius: var(--radius);
