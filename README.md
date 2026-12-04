@@ -1,4 +1,4 @@
-# GitHub Contribution Visualizer
+# Readme Contribution Graph Visualizer
 
 **An animated GitHub contribution graph for your profile README: your commits as a mountain range, an isometric 3D city or a line chart.**
 
